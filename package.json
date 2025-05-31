@@ -1,0 +1,40 @@
+{
+  "name": "wifi_recevier",
+  "version": "1.0.0",
+  "description": "pagssenger flow http recevier that receives http messages from wifi sensors.",
+  "main": "wifi_recevier.js",
+  "scripts": {
+    "start": "node wifi_recevier.js",
+    "babel-run": "./node_modules/.bin/babel-node wifi_recevier.js"
+  },
+  "author": "unisem.co.kr",
+  "license": "ISC",
+  "private": true,
+  "config": {
+    "port": "80"
+  },
+  "dependencies": {
+    "body-parser": "^1.18.2",
+    "co": "^4.6.0",
+    "connect-timeout": "^1.9.0",
+    "cookie-parser": "^1.4.3",
+    "errorhandler": "^1.5.0",
+    "express": "^4.16.2",
+    "express-form-data": "^2.0.1",
+    "express-formidable": "^1.0.0",
+    "express-session": "^1.15.6",
+    "fs": "0.0.1-security",
+    "http-proxy-middleware": "^0.18.0",
+    "kafka-node": "^2.2.3",
+    "method-override": "^2.3.10",
+    "moment": "^2.19.1",
+    "morgan": "^1.9.0",
+    "mysql": "^2.15.0",
+    "path": "^0.12.7",
+    "serve-favicon": "^2.4.5",
+    "serve-static": "^1.13.1",
+    "toml": "^2.3.3",
+    "winston": "^2.4.0",
+    "winston-daily-rotate-file": "^1.7.2"
+  }
+}
