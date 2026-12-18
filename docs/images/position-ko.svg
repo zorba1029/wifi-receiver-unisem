@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" width="1200" height="390" font-family="-apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/>
+  </marker>
+  <filter id="sh" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1F2937" flood-opacity="0.12"/>
+  </filter>
+  <filter id="glow" x="-20%" y="-20%" width="140%" height="150%">
+    <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#3B7DDD" flood-opacity="0.45"/>
+  </filter>
+</defs>
+<rect x="1" y="1" width="1198" height="388" rx="16" fill="#F8FAFC" stroke="#D8DEE6"/>
+<text x="30" y="40" font-size="18" font-weight="700" fill="#1F2937">파이프라인에서 http-receiver의 위치</text>
+<path d="M170,150 H218" fill="none" stroke="#4B5563" stroke-width="1.8" marker-end="url(#arr)"/>
+<path d="M400,150 H448" fill="none" stroke="#4B5563" stroke-width="1.8" marker-end="url(#arr)"/>
+<path d="M640,150 H688" fill="none" stroke="#4B5563" stroke-width="1.8" marker-end="url(#arr)"/>
+<path d="M860,150 H908" fill="none" stroke="#4B5563" stroke-width="1.8" marker-end="url(#arr)"/>
+<path d="M1040,150 H1078" fill="none" stroke="#4B5563" stroke-width="1.8" marker-end="url(#arr)"/>
+<path d="M310,198 V283" fill="none" stroke="#4B5563" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<rect x="30" y="102" width="140" height="96" rx="12" fill="#EEF0F3" stroke="#6B7280" stroke-width="1.6" filter="url(#sh)"/>
+<text x="100.0" y="146.5" font-size="15" font-weight="700" fill="#1F2937" text-anchor="middle">WiFi 센서</text>
+<text x="100.0" y="165.5" font-size="12" font-weight="400" fill="#5B6573" text-anchor="middle">게이트 · 플랫폼</text>
+<rect x="220" y="102" width="180" height="96" rx="12" fill="#3B7DDD" stroke="#3B7DDD" stroke-width="3" filter="url(#glow)"/>
+<text x="310.0" y="138.0" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">http-receiver</text>
+<text x="310.0" y="157.0" font-size="12" font-weight="400" fill="#E3EEFF" text-anchor="middle">Node.js · Express</text>
+<text x="310.0" y="174.0" font-size="12" font-weight="400" fill="#E3EEFF" text-anchor="middle">:8080</text>
+<rect x="334" y="90" width="74" height="22" rx="11" fill="#F59E0B"/>
+<text x="371.0" y="105" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">이 프로젝트</text>
+<rect x="450" y="102" width="190" height="96" rx="12" fill="#FFF4E0" stroke="#E8890C" stroke-width="1.6" filter="url(#sh)"/>
+<text x="545.0" y="155.0" font-size="15" font-weight="700" fill="#1F2937" text-anchor="middle"></text>
+<text x="545.0" y="130" font-size="15" font-weight="700" fill="#1F2937" text-anchor="middle">Kafka</text>
+<text x="545.0" y="148" font-size="12" font-weight="400" fill="#5B6573" text-anchor="middle">:9092</text>
+<rect x="458" y="160" width="174" height="26" rx="9" fill="#FFFFFF" stroke="#E8890C" stroke-width="1.2"/>
+<text x="545.0" y="177.0" font-size="10.5" font-weight="500" fill="#1F2937" text-anchor="middle" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">topic-wifi-data-trial</text>
+<rect x="690" y="102" width="170" height="96" rx="12" fill="#EAF2FF" stroke="#3B7DDD" stroke-width="1.6" filter="url(#sh)"/>
+<text x="775.0" y="146.5" font-size="15" font-weight="700" fill="#1F2937" text-anchor="middle">collector-stations</text>
+<text x="775.0" y="165.5" font-size="12" font-weight="400" fill="#5B6573" text-anchor="middle">Scala · Akka</text>
+<rect x="910" y="102" width="130" height="96" rx="12" fill="#EAF2FF" stroke="#3B7DDD" stroke-width="1.6" filter="url(#sh)"/>
+<text x="975.0" y="146.5" font-size="15" font-weight="700" fill="#1F2937" text-anchor="middle">analyzer</text>
+<text x="975.0" y="165.5" font-size="12" font-weight="400" fill="#5B6573" text-anchor="middle">Scala · Akka</text>
+<g filter="url(#sh)"><path d="M1080,107 v86 a45.0,12 0 0 0 90,0 v-86 a45.0,12 0 0 0 -90,0 z" fill="#E7F6EE" stroke="#2F9E63" stroke-width="1.6"/><path d="M1080,107 a45.0,12 0 0 0 90,0" fill="none" stroke="#2F9E63" stroke-width="1.6"/></g>
+<text x="1125.0" y="141" font-size="15" font-weight="700" fill="#1F2937" text-anchor="middle">DB</text>
+<rect x="220" y="285" width="180" height="76" rx="12" fill="#EAF2FF" stroke="#3B7DDD" stroke-width="1.6" filter="url(#sh)"/>
+<text x="310.0" y="319.5" font-size="15" font-weight="700" fill="#1F2937" text-anchor="middle">api-server</text>
+<text x="310.0" y="338.5" font-size="12" font-weight="400" fill="#5B6573" text-anchor="middle">Akka HTTP · :9000</text>
+<text x="194" y="141" font-size="10" fill="#5B6573" text-anchor="middle" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">HTTP</text>
+<text x="424" y="141" font-size="10" fill="#5B6573" text-anchor="middle" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">produce</text>
+<text x="664" y="141" font-size="10" fill="#5B6573" text-anchor="middle" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">consume</text>
+<text x="884" y="141" font-size="10" fill="#5B6573" text-anchor="middle" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">Kafka</text>
+<text x="324" y="228" font-size="12" fill="#5B6573" text-anchor="start" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">프록시</text>
+<text x="324" y="246" font-size="11" fill="#5B6573" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">/StatusReport · /StatusMessage · /StationLayoutInfo</text>
+<text x="424" y="318" font-size="12" fill="#5B6573" text-anchor="start" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">데이터를 저장하지 않으며, 이벤트 내용은 가공 없이 그대로 전달한다.</text>
+<text x="424" y="338" font-size="12" fill="#5B6573" text-anchor="start" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">모든 메시지에 서버 수신 시각(datetime)을 붙인다.</text>
+</svg>
