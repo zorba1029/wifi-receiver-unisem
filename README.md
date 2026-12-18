@@ -10,6 +10,42 @@ HTTP entry point for the Istanbul Metrobus Wi-Fi passenger-flow system. It recei
 
 > **Project status.** This system was built as a PoC/trial and was never used commercially. The Wi-Fi sensors detected fewer than half of the smartphones actually present, so although the analysis algorithm was useful, the sensors could not collect enough valid data.
 
+## Why this project matters
+
+Although it never reached commercial use, this project meant a great deal to me as a developer. Building on three things — **the Actor model (Akka) as a concurrency model**, **functional programming (Scala)**, and **distributed data processing with Kafka** — I designed and implemented an entire system of four programs, from start to finish, entirely on my own.
+
+### Concurrency inside a process: actors
+
+In the three programs written in Scala, I designed and implemented each responsibility as its own actor class. An actor owns its state alone and communicates with other actors only through messages, so concurrency can be handled without locks.
+
+On top of that, some consumers create and run several instances of the same actor at once: 10 `ConsumerActor`s in the collector, and 10 `ConsumerActor`s and 5 `LogProcessActor`s in the analyzer. Each actor owns its own Kafka consumer and belongs to the same consumer group, so Kafka distributes the partitions of the topic among the actors, and the actors process them in parallel without interfering with one another.
+
+### Concurrency between processes: Kafka
+
+I extended the same idea to the space between programs. The programs on the main data path never call each other directly. An earlier stage leaves messages on a topic, and a later stage reads that topic; that is the only way they cooperate. Each program can therefore be started, stopped and scaled on its own. Several applications working together with Kafka between them behave just like actors inside one actor system.
+
+### The similarity between the Actor model and the Kafka model
+
+While building this system I came to notice that, by coincidence, the Actor model and the Kafka model are remarkably alike.
+
+| Actor model (Akka) | Kafka model |
+|---|---|
+| Actor | Application (consumer) |
+| Mailbox | Topic partition |
+| Message | Record |
+| Router pool of identical actors | Consumer group |
+| An actor processes one message at a time | A partition is read in order by one consumer of the group |
+| No shared state; communication only by messages | No direct calls between programs; communication only through topics |
+| The sender need not know where the receiving actor is | The producer need not know who reads, or how many programs do |
+
+The two models probably resemble each other because both stand on the same principle: share no state, and cooperate only through asynchronous messages. There are differences too. An actor's mailbox lives in the memory of one process and a message is gone once it is read, whereas a Kafka topic is a log kept on disk that can be read again and that crosses process and machine boundaries. In other words, Kafka extends the idea of the Actor model beyond the process, to the whole system.
+
+I believe that programming with Kafka is a very large structural and design change — one that shifts a developer's programming paradigm. The starting point of design moves from wiring programs together with function calls and request–response, to independent programs cooperating around a flow of messages. This project is my record of designing and implementing that change myself, on both the actor side and the Kafka side.
+
+### In this project
+
+This program is written in Node.js and does not use actors. Seen from the whole system, however, it is the entrance that turns requests from the outside world (HTTP calls from the sensors) into messages and puts them on the first topic. Past this point all processing continues as a flow of messages, and this program does not need to know which programs come after it, how many there are, or whether they are running.
+
 ## Position in the pipeline
 
 ![Position of this project in the system](docs/images/position.svg)
@@ -86,6 +122,10 @@ node wifi_receiver.js
 
 Logs are written to `log/main-YYYY-MM-DD.log` (15 files kept) and `exceptions.log`.
 
+### Starting the whole system
+
+Start the parts in this order: Kafka A and B with their topics → Redis → MySQL/MariaDB with the pre-existing tables → api-server → collector-stations → analyzer → http-receiver. The reasons, the partition counts each topic needs and a test request are in [ARCHITECTURE.md](ARCHITECTURE.md), section 4.3. The order is derived from the code and has not been run.
+
 ## Known issues
 
 - `npm start` fails: `package.json` points to `wifi_recevier.js` (typo). The actual file is `wifi_receiver.js`.
@@ -97,4 +137,4 @@ Logs are written to `log/main-YYYY-MM-DD.log` (15 files kept) and `exceptions.lo
 
 ## Further reading
 
-[ARCHITECTURE.md](ARCHITECTURE.md) describes the whole system (sections 1–4) and this project in detail (section 5). A Korean version is in [ARCHITECTURE-ko.md](ARCHITECTURE-ko.md).
+[ARCHITECTURE.md](ARCHITECTURE.md) describes the whole system (sections 1–4) and this project in detail (section 5). A Korean version is in [ARCHITECTURE-ko.md](ARCHITECTURE-ko.md). Section 4.3 gives the start order of the whole system, section 5.7 the data formats.

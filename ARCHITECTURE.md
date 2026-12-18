@@ -152,6 +152,33 @@ Through the `/StatusReport` reply, the values in the `SensorStatus` table remote
 4. **Unused code in the http-receiver.** Of the 1,843 lines in `wifi.data.controller.js`, only about 280 belong to this system; the rest are query functions from another project (PacketCyber) that are not wired to the router.
 5. **The configuration files contain database account passwords in plain text.** They need to be separated out before the repository is shared.
 
+### 4.3 Running the whole system
+
+The order below follows from what each program needs when it starts. It is derived from the code and configuration and has not been run.
+
+| Step | What to start or prepare | Reason |
+|---|---|---|
+| 1 | Kafka A (:9092) with `topic-wifi-data-trial`; Kafka B (:9093) with `topic-analyzer-trial` and `topic-device-log-trial` | Every consuming actor owns one `KafkaConsumer`, so a topic needs at least as many partitions as its actor pool (10, 10 and 5 respectively) for every actor to receive work |
+| 2 | Redis (localhost) | Duplicate detection in the collector |
+| 3 | MySQL/MariaDB: `SENSOR`, `STATION`, `SensorStatus`, `statusReport` in `metro_istanbul`; `ISTB2` in `ISTB1` | No program creates these tables. The statistics tables are created by the analyzer |
+| 4 | api-server (:9000) | The collector discards every message while it has no sensor-to-station mapping |
+| 5 | collector-stations | Needs steps 1, 2 and 4 |
+| 6 | analyzer | Needs steps 1 and 3. It does not depend on the collector at start-up |
+| 7 | http-receiver (:8080) | Started last, so that sensor events are accepted only when the later stages are ready |
+
+The topic-creation commands in the analyzer README create `topic-analyzer-trial` with 5 partitions and `topic-device-log-trial` with 3. With those values only 5 of the 10 `ConsumerActor`s and 3 of the 5 `LogProcessActor`s are assigned a partition.
+
+A test request to the entry point looks like this.
+
+```bash
+curl -X POST http://localhost:8080/EventReceiver -H 'Content-Type: application/json' -d '{"SSID":"2804","EVENTS":[{"MAC":"AA:BB:CC:DD:EE:FF","RSSI":-59,"DSSTATUS":1}],"version":"S200-S"}'
+```
+
+- The sensor ID (`SSID`) must exist in the `SENSOR` table; otherwise the collector discards the message.
+- Log path: if the sensor type is `P` or `T`, the record is inserted into `ISTB1.ISTB2` within about 5 seconds.
+- Statistics path: the same MAC must be reported by a `T` sensor and a `P` sensor of the same station within 5 minutes. The second request then increases `station_stats_hourly`.
+- If the time corrections in section 4.2 do not match the server time zone, the log path discards every record.
+
 ## 5. This project in detail: http-receiver
 
 The http-receiver is the only address the sensors connect to. It produces device-detection events to Kafka A and forwards status-related requests to the api-server. It does not store or transform data itself.
@@ -220,3 +247,26 @@ node wifi_receiver.js
 4. There is no request authentication or input validation. Requests without `SSID` or `EVENTS` are also produced to Kafka and discarded at the collector stage.
 5. `uncaughtException` is handled by logging and continuing, so the process does not exit after an exception.
 6. The remaining ~1,560 lines of the controller file are query functions from another project (PacketCyber) and are not called from anywhere.
+
+### 5.7 Data formats
+
+**Request from a sensor** (`POST /EventReceiver`, JSON body):
+
+```json
+{ "SSID": "2804", "EVENTS": [ { "MAC": "AA:BB:CC:DD:EE:FF", "RSSI": -59, "DSSTATUS": 1 } ], "version": "S200-S" }
+```
+
+**Message produced to `topic-wifi-data-trial`** (one message per request, value is a JSON string):
+
+```json
+{ "sensorID": "2804", "datetime": "1535964225000", "events": [ { "MAC": "AA:BB:CC:DD:EE:FF", "RSSI": -59, "DSSTATUS": 1 } ], "version": "S200-S" }
+```
+
+| Request field | Message field | Handling |
+|---|---|---|
+| `SSID` | `sensorID` | Copied |
+| `EVENTS` | `events` | Passed through without inspection |
+| `version` | `version` | Copied |
+| — | `datetime` | Added: server time + `timezone_delta` hours, epoch milliseconds as a string |
+
+The body parsers for JSON, text and URL-encoded forms are all registered, so the earlier form-encoded sensor format can also be received.

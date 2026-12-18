@@ -152,6 +152,33 @@ Kafka 브로커는 수집용(A, 포트 9092)과 분석용(B, 포트 9093)으로 
 4. **http-receiver의 미사용 코드.** `wifi.data.controller.js` 1,843줄 중 약 280줄만 이 시스템의 코드이고, 나머지는 다른 프로젝트(PacketCyber)의 조회 함수로 라우터에 연결되어 있지 않다.
 5. **설정 파일에 DB 계정 비밀번호가 평문으로 포함되어 있다.** 저장소를 공유하기 전에 분리가 필요하다.
 
+### 4.3 시스템 전체 실행 절차
+
+아래 순서는 각 프로그램이 시작할 때 필요로 하는 것에서 정해진다. 코드와 설정을 근거로 정리한 것이며 실제로 실행해 확인하지는 않았다.
+
+| 순서 | 시작하거나 준비할 것 | 이유 |
+|---|---|---|
+| 1 | Kafka A(:9092)와 `topic-wifi-data-trial`, Kafka B(:9093)와 `topic-analyzer-trial`, `topic-device-log-trial` | 소비하는 액터마다 `KafkaConsumer`를 하나씩 가지므로, 모든 액터가 일을 받으려면 토픽의 파티션 수가 액터 풀 크기(각각 10, 10, 5) 이상이어야 한다 |
+| 2 | Redis(localhost) | collector의 중복 판정에 사용한다 |
+| 3 | MySQL/MariaDB: `metro_istanbul`의 `SENSOR`, `STATION`, `SensorStatus`, `statusReport`, `ISTB1`의 `ISTB2` | 이 테이블들은 어느 프로그램도 생성하지 않는다. 통계 테이블은 analyzer가 생성한다 |
+| 4 | api-server(:9000) | collector는 센서-역 매핑이 없는 동안 모든 메시지를 버린다 |
+| 5 | collector-stations | 1, 2, 4가 필요하다 |
+| 6 | analyzer | 1, 3이 필요하다. 시작 시점에 collector에 의존하지 않는다 |
+| 7 | http-receiver(:8080) | 뒤 단계가 준비된 뒤에 센서 이벤트를 받도록 마지막에 시작한다 |
+
+analyzer README의 토픽 생성 명령은 `topic-analyzer-trial`을 파티션 5개, `topic-device-log-trial`을 파티션 3개로 만든다. 이 값으로는 `ConsumerActor` 10개 중 5개, `LogProcessActor` 5개 중 3개만 파티션을 배정받는다.
+
+입구에 보내는 시험 요청은 다음과 같다.
+
+```bash
+curl -X POST http://localhost:8080/EventReceiver -H 'Content-Type: application/json' -d '{"SSID":"2804","EVENTS":[{"MAC":"AA:BB:CC:DD:EE:FF","RSSI":-59,"DSSTATUS":1}],"version":"S200-S"}'
+```
+
+- 센서 ID(`SSID`)가 `SENSOR` 테이블에 있어야 한다. 없으면 collector가 메시지를 버린다.
+- 로그 경로: 센서 종별이 `P` 또는 `T`이면 약 5초 안에 `ISTB1.ISTB2`에 레코드가 들어간다.
+- 통계 경로: 같은 MAC을 같은 역의 `T` 센서와 `P` 센서가 5분 안에 각각 보고해야 한다. 두 번째 요청에서 `station_stats_hourly`가 증가한다.
+- 4.2절의 시간 보정 값이 서버 시간대와 맞지 않으면 로그 경로의 레코드가 모두 버려진다.
+
 ## 5. 이 프로젝트 상세: http-receiver
 
 http-receiver는 센서가 접속하는 유일한 주소이다. 단말 감지 이벤트는 Kafka A에 적재하고, 상태 관련 요청은 api-server로 전달한다. 자체적으로 데이터를 저장하거나 가공하지 않는다.
@@ -220,3 +247,26 @@ node wifi_receiver.js
 4. 요청 인증과 입력 검증이 없다. `SSID`나 `EVENTS`가 없는 요청도 Kafka에 적재되며, collector 단계에서 버려진다.
 5. `uncaughtException`을 로그만 남기고 계속 실행하도록 처리하고 있어, 예외 후에도 프로세스가 종료되지 않는다.
 6. 컨트롤러 파일의 나머지 약 1,560줄은 다른 프로젝트(PacketCyber)의 조회 함수이며 어디에서도 호출되지 않는다.
+
+### 5.7 데이터 형식
+
+**센서의 요청** (`POST /EventReceiver`, JSON 본문):
+
+```json
+{ "SSID": "2804", "EVENTS": [ { "MAC": "AA:BB:CC:DD:EE:FF", "RSSI": -59, "DSSTATUS": 1 } ], "version": "S200-S" }
+```
+
+**`topic-wifi-data-trial`에 적재하는 메시지** (요청 하나에 메시지 하나, 값은 JSON 문자열):
+
+```json
+{ "sensorID": "2804", "datetime": "1535964225000", "events": [ { "MAC": "AA:BB:CC:DD:EE:FF", "RSSI": -59, "DSSTATUS": 1 } ], "version": "S200-S" }
+```
+
+| 요청 필드 | 메시지 필드 | 처리 |
+|---|---|---|
+| `SSID` | `sensorID` | 그대로 복사 |
+| `EVENTS` | `events` | 내용을 검사하지 않고 그대로 전달 |
+| `version` | `version` | 그대로 복사 |
+| — | `datetime` | 추가: 서버 시각 + `timezone_delta`시간, epoch 밀리초 문자열 |
+
+JSON, 텍스트, URL 인코딩 폼의 본문 파서가 모두 등록되어 있어, 이전의 폼 인코딩 센서 형식도 수신할 수 있다.
