@@ -22,6 +22,19 @@ WiFi 센서 ──HTTP──▶ http-receiver ──▶ Kafka (topic-wifi-data-t
 
 센서가 접속하는 유일한 주소이다. 데이터를 저장하지 않으며 이벤트 내용을 가공하지 않는다.
 
+### 전체 프로젝트 리스트
+
+이 시스템은 아래와 같이 4개의 프로젝트로 구성되어 있다.
+
+| 순서 | 프로젝트 | 기술 | 역할 | GitHub |
+|---|---|---|---|---|
+| 1 | **http-receiver** (이 프로젝트) | Node.js · Express | 센서 이벤트를 HTTP로 수신하여 Kafka에 적재 | [zorba1029/wifi-receiver-unisem](https://github.com/zorba1029/wifi-receiver-unisem) |
+| 2 | collector-stations | Scala · Akka · Redis | 레코드를 분해·보강·중복 제거하여 다시 Kafka에 적재 | [zorba1029/wifi-collector-unisem](https://github.com/zorba1029/wifi-collector-unisem) |
+| 3 | analyzer | Scala · Akka · Quartz | 방문·이동 통계를 계산하여 DB에 저장 | [zorba1029/wifi-analyzer-unisem](https://github.com/zorba1029/wifi-analyzer-unisem) |
+| 4 | api-server | Scala · Akka HTTP | 센서 상태 보고를 수신하고 센서-역 매핑을 제공 | [zorba1029/wifi-api-server-unisem](https://github.com/zorba1029/wifi-api-server-unisem) |
+
+데이터는 1 → 2 → 3 순서로 흐르며, 4는 센서 상태 보고와 매핑 제공을 맡는 지원 서버이다.
+
 ## 기술 스택
 
 Node.js, Express 4, kafka-node 2(`HighLevelProducer`), http-proxy-middleware, winston, TOML 설정.

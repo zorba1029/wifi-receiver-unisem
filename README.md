@@ -22,6 +22,19 @@ Wi-Fi sensor ──HTTP──▶ http-receiver ──▶ Kafka (topic-wifi-data-
 
 This is the only address the sensors connect to. It stores nothing and does not transform the event payload.
 
+### All projects
+
+The system consists of the following four projects.
+
+| # | Project | Technology | Role | GitHub |
+|---|---|---|---|---|
+| 1 | **http-receiver** (this project) | Node.js · Express | Receives sensor events over HTTP and produces them to Kafka | [zorba1029/wifi-receiver-unisem](https://github.com/zorba1029/wifi-receiver-unisem) |
+| 2 | collector-stations | Scala · Akka · Redis | Splits, enriches and de-duplicates the records, then produces them to Kafka | [zorba1029/wifi-collector-unisem](https://github.com/zorba1029/wifi-collector-unisem) |
+| 3 | analyzer | Scala · Akka · Quartz | Computes visit and flow statistics and stores the results in the database | [zorba1029/wifi-analyzer-unisem](https://github.com/zorba1029/wifi-analyzer-unisem) |
+| 4 | api-server | Scala · Akka HTTP | Receives sensor status reports and serves the sensor-to-station mapping | [zorba1029/wifi-api-server-unisem](https://github.com/zorba1029/wifi-api-server-unisem) |
+
+Data flows through 1 → 2 → 3; 4 is a support server for sensor status reports and the mapping.
+
 ## Tech stack
 
 Node.js, Express 4, kafka-node 2 (`HighLevelProducer`), http-proxy-middleware, winston, TOML configuration.
