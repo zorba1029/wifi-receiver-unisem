@@ -1,5 +1,9 @@
 # http-receiver
 
+![시스템 전체 아키텍처](docs/images/architecture-ko.svg)
+
+*시스템 전체 아키텍처 — 이 프로젝트를 강조 표시했다.*
+
 이스탄불 메트로버스 WiFi 승객 흐름 분석 시스템의 HTTP 수신 창구이다. WiFi 센서가 보내는 단말 감지 이벤트를 받아 서버 수신 시각을 붙인 뒤 Kafka에 적재하고, 센서 상태 관련 요청은 api-server로 프록시한다.
 
 English: [README.md](README.md)

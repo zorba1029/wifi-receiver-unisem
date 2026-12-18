@@ -1,5 +1,9 @@
 # http-receiver
 
+![Overall system architecture](docs/images/architecture.svg)
+
+*Overall system architecture — this project is highlighted.*
+
 HTTP entry point for the Istanbul Metrobus Wi-Fi passenger-flow system. It receives device-detection events from Wi-Fi sensors, stamps them with the server receive time, and produces them to Kafka. Sensor status requests are proxied to the api-server.
 
 한국어: [README-ko.md](README-ko.md)
